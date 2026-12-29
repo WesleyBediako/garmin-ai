@@ -1215,7 +1215,7 @@ const PHASE_TITLES = {
 };
 
 const PHASE_INTROS = {
-  p0: "Körper, Sehnen und Gewohnheit wieder aufbauen — nicht Fitness. Kein Tempo, keine Umfangsrekorde. Konsistenz zählt.",
+  p0: "3 Wochen Pause, aber davor 40-50 km/Woche Basis — kein Run/Walk nötig. Durchgehend locker bei 4:50-5:10/km, Umfang zügig zurück Richtung 40-50 km/Woche.",
   p1: "Umfang langsam steigern (10%-Regel), ein Longrun pro Woche etablieren, dazu lockeres Fahrtspiel. Aerobe Basis vor Spezifität.",
   p2: "Vorbereitung auf den Frühjahrs-Halbmarathon (Berlin). Ziel: solide, kontrolliert durchlaufen — kein Zeitdruck Richtung 1:10.",
   p3: "Nach dem Frühjahrsrennen 1–2 Wochen ganz locker, dann zurück zum Grundlagenumfang. Meiste Freiheit im Jahresplan — Zeit für Abwechslung, Kraft/Rumpf, andere Sportarten.",
