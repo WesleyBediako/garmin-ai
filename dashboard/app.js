@@ -82,7 +82,7 @@ function lineChartSVG(points, color, opts = {}) {
   </svg>`;
 }
 
-const PHASE_COLORS = { p0: "#6B7A94", p1: "#2FBFA6", p2: "#F2B134", p3: "#FF5A45", p4: "#6B7A94" };
+const PHASE_COLORS = { p0: "#6B7A94", p1: "#2FBFA6", p2: "#F2B134", p3: "#6B7A94", p4: "#2FBFA6", p5: "#FF5A45" };
 
 function weeklyVolumeChartSVG(weeks) {
   if (weeks.length === 0) return `<p class="empty">Noch keine Wochendaten</p>`;
@@ -720,29 +720,26 @@ function renderInsights(insights) {
 /* ---------- render sections ---------- */
 
 function raceLabel(session) {
-  if (/valencia/i.test(session.title_and_target)) return "Valencia Marathon";
-  if (/kopenhagen|copenhagen/i.test(session.title_and_target)) return "Kopenhagen Halbmarathon";
   return session.title_and_target;
 }
 
 function renderPageHeader(plan, dates, activityCount) {
   const races = plan ? plan.sessions.filter((s) => s.type === "RACE").sort((a, b) => a.date.localeCompare(b.date)) : [];
-  const valencia = races.find((r) => /valencia/i.test(r.title_and_target));
-  const kopenhagen = races.find((r) => /kopenhagen|copenhagen/i.test(r.title_and_target));
+  const springHM = races.find((r) => /berlin/i.test(r.title_and_target));
+  const autumnHM = races.find((r) => /herbst/i.test(r.title_and_target));
   const start = plan && plan.sessions.length ? plan.sessions[0].date : "";
 
   const metaItems = [];
   if (start) metaItems.push(`Start <strong>${start}</strong>`);
-  if (kopenhagen) metaItems.push(`Tune-up <strong>Kopenhagen HM · ${kopenhagen.date}</strong>`);
-  if (valencia) metaItems.push(`Renntag <strong>${valencia.date}</strong>`);
-  metaItems.push(`A-Ziel <strong>2:32–2:34</strong>`);
-  metaItems.push(`B-Ziel <strong>2:38–2:41</strong>`);
+  if (springHM) metaItems.push(`Frühjahrs-HM <strong>Berlin · ${springHM.date}</strong>`);
+  if (autumnHM) metaItems.push(`Herbst-HM <strong>Amsterdam/Berlin/Kopenhagen · ${autumnHM.date}</strong>`);
+  metaItems.push(`Langfristziel <strong>1:10 HM / 2:30 Marathon</strong> (kein Jahresziel 2027)`);
 
   const rangeLabel = dates.length ? `${dates[0]} bis ${dates[dates.length - 1]} · ${activityCount} Workout(s) synced` : "Noch keine Daten";
 
   return `<header class="page-header">
-    <div class="eyebrow">Trainingsblock · 22 Wochen · ${rangeLabel}</div>
-    <h1>Valencia Marathon</h1>
+    <div class="eyebrow">Trainingsplan 2027 · 38 Wochen · ${rangeLabel}</div>
+    <h1>Wiedereinstieg → Berlin-Halbmarathon → Herbst-Halbmarathon</h1>
     <div class="hero-meta">${metaItems.map((m) => `<div>${m}</div>`).join("")}</div>
   </header>`;
 }
@@ -980,14 +977,15 @@ function renderWeekStats(weeklyStats, currentWeekLabel) {
 
 function renderWeeklyVolumeChart(weeklyStats) {
   return `<section class="panel">
-    <div class="panel-head"><div class="panel-title">Wochenumfang · 22 Wochen</div><div class="panel-note">Ist vs. Plan</div></div>
+    <div class="panel-head"><div class="panel-title">Wochenumfang</div><div class="panel-note">Ist vs. Plan</div></div>
     ${weeklyVolumeChartSVG(weeklyStats)}
     <div class="vol-phase-legend">
-      <div class="leg-item"><span class="leg-dot" style="background:#6B7A94"></span>Vorbereitung — Berlin 10K</div>
-      <div class="leg-item"><span class="leg-dot" style="background:#2FBFA6"></span>Phase 1 · Schwellenaufbau</div>
-      <div class="leg-item"><span class="leg-dot" style="background:#F2B134"></span>Kopenhagen & Reload</div>
-      <div class="leg-item"><span class="leg-dot" style="background:#FF5A45"></span>Phase 2 · Marathonspezifisch</div>
-      <div class="leg-item"><span class="leg-dot" style="background:#6B7A94"></span>Phase 3 · Taper & Rennen</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#6B7A94"></span>Phase 1 · Wiedereinstieg</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#2FBFA6"></span>Phase 2 · Grundlagenaufbau</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#F2B134"></span>Phase 3 · HM-spezifisch Berlin</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#6B7A94"></span>Phase 4 · Erholung & Sommerbasis</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#2FBFA6"></span>Phase 5 · Build-up Herbstrennen</div>
+      <div class="leg-item"><span class="leg-dot" style="background:#FF5A45"></span>Phase 6 · Taper & Rennen</div>
     </div>
   </section>`;
 }
@@ -1156,8 +1154,6 @@ function renderZones() {
     { name: "FatMax / Easy", pace: "5:13–4:48/km", kmh: "11,5–12,5 km/h", use: "Grundlage, Fettstoffwechsel (LTP1)", target: false },
     { name: "Steady", pace: "4:48–4:17/km", kmh: "12,5–14,0 km/h", use: "aerob, zwischen LTP1 und Schwelle", target: false },
     { name: "Threshold (kontrolliert)", pace: "4:05–3:50/km", kmh: "~14,6–15,3 km/h", use: "Norwegian-Style, dauerhaft nie schneller als VT2", target: false },
-    { name: "Current Marathon Effort", pace: "wird kalibriert, ~4:05→3:37/km", kmh: "steigend über den Block", use: "ab W16 evidenzbasiert über VT2 hinaus Richtung Zielpace", target: false },
-    { name: "Target Marathon Pace", pace: "3:36/km", kmh: "16,7 km/h", use: "A-Ziel 2:32–2:34 — ab W17 echte Long-Run-Segmente, kein reines Taper-Extra", target: true },
   ];
   const cards = zones
     .map(
@@ -1172,7 +1168,7 @@ function renderZones() {
   return `<section class="panel">
     <div class="panel-head"><div class="panel-title">Pace-Kategorien (aus CPET)</div><div class="panel-note">Laufband-Spiroergometrie, 10.08.2026</div></div>
     <div class="zones">${cards}</div>
-    <p class="disclaimer">VO₂max 87,1 ml/kg/min (kein limitierender Faktor laut Befund) · VT1 13,0 km/h (4:37/km) · VT2/LTP2 16,0 km/h (3:45/km) · Laktatbasiert liegt LTP1 eher bei 11,5–12,5 km/h (FatMax) — Grundlagenläufe bewusst darunter halten. Der fixe 4-mmol-Punkt wird nicht als LT2 behandelt, Laktat wird individuell interpretiert.</p>
+    <p class="disclaimer">VO₂max 87,1 ml/kg/min (kein limitierender Faktor laut Befund) · VT1 13,0 km/h (4:37/km) · VT2/LTP2 16,0 km/h (3:45/km) · Laktatbasiert liegt LTP1 eher bei 11,5–12,5 km/h (FatMax) — Grundlagenläufe bewusst darunter halten. Der fixe 4-mmol-Punkt wird nicht als LT2 behandelt, Laktat wird individuell interpretiert. Kein neuer Test für 2027 — Werte sind der letzte bestätigte Stand.</p>
   </section>`;
 }
 
@@ -1210,28 +1206,31 @@ function renderFueling() {
 /* ---------- Full training plan: phase tabs + week accordion ---------- */
 
 const PHASE_TITLES = {
-  p0: "Vorbereitung — Berlin 10K",
-  p1: "Phase 1 — Schwellenaufbau",
-  p2: "Kopenhagen (ausgefallen)",
-  p3: "Phase 2 — Wiedereinstieg & Marathonspezifisch",
-  p4: "Phase 3 — Taper & Rennen",
+  p0: "Phase 1 — Wiedereinstieg",
+  p1: "Phase 2 — Grundlagenaufbau",
+  p2: "Phase 3 — HM-spezifisch Berlin",
+  p3: "Phase 4 — Erholung & Sommerbasis",
+  p4: "Phase 5 — Build-up Herbstrennen",
+  p5: "Phase 6 — Taper & Rennen",
 };
 
 const PHASE_INTROS = {
-  p0: "Ursprünglicher Aufbau vor der Leistungsdiagnostik — Berlin City Night 10K als erster Formcheck.",
-  p1: "Kontrollierte Schwellenarbeit nach Norwegian-Prinzipien, Volumen von 85 auf 107 km aufgebaut — Grundlage vor Spezifität.",
-  p2: "Kopenhagen war als wichtigster Reality-Check geplant, ist aber wegen der Trainingspause (11.–21.09., Stress/Arbeit) ausgefallen. Die Kalibrierung der Marathon-Pace wurde auf den Long Run am 11.10. verlegt.",
-  p3: "8-Wochen-Block ab 05.10.: 60 → 80 → 98 → 105 (Reisewoche) → 125 → Peak 140 km (09.–15.11.). Der Peak liegt bewusst eine Woche nach dem Australien-Flug, nicht direkt danach. Marathon-Effort-Arbeit steigt schrittweise auf 3:36/km; die Simulation am 25.10. ist der Punkt, an dem sich entscheidet, ob die Zielpace trägt.",
-  p4: "Progressiver Taper: Umfang runter, Schärfe halten — bis zum Valencia Marathon am 6. Dezember.",
+  p0: "Körper, Sehnen und Gewohnheit wieder aufbauen — nicht Fitness. Kein Tempo, keine Umfangsrekorde. Konsistenz zählt.",
+  p1: "Umfang langsam steigern (10%-Regel), ein Longrun pro Woche etablieren, dazu lockeres Fahrtspiel. Aerobe Basis vor Spezifität.",
+  p2: "Vorbereitung auf den Frühjahrs-Halbmarathon (Berlin). Ziel: solide, kontrolliert durchlaufen — kein Zeitdruck Richtung 1:10.",
+  p3: "Nach dem Frühjahrsrennen 1–2 Wochen ganz locker, dann zurück zum Grundlagenumfang. Meiste Freiheit im Jahresplan — Zeit für Abwechslung, Kraft/Rumpf, andere Sportarten.",
+  p4: "Zweiter, gezielterer Aufbaublock Richtung Oktober-Halbmarathon — auf stärkerer Basis als im Frühjahr.",
+  p5: "Umfang reduzieren, Intensität leicht halten — bis zum Herbst-Halbmarathon (Amsterdam/Berlin/Kopenhagen, Termin noch offen).",
 };
 
 function getPhaseKey(block) {
   if (!block) return "p0";
-  if (block.includes("BLOCK 1") || block.includes("WETTKAMPFWOCHE")) return "p0";
-  if (block.includes("KOPENHAGEN-BLOCK") || block.startsWith("PHASE 1")) return "p1";
-  if (block.includes("KOPENHAGEN HALBMARATHON") || block.includes("RELOAD NACH KOPENHAGEN")) return "p2";
-  if (block.startsWith("PHASE 2")) return "p3";
-  if (block.startsWith("PHASE 3") || block.includes("RENNWOCHE")) return "p4";
+  if (block.startsWith("PHASE 1")) return "p0";
+  if (block.startsWith("PHASE 2")) return "p1";
+  if (block.startsWith("PHASE 3") || block.includes("WETTKAMPFWOCHE — BERLIN")) return "p2";
+  if (block.startsWith("PHASE 4")) return "p3";
+  if (block.startsWith("PHASE 5")) return "p4";
+  if (block.startsWith("PHASE 6") || block.includes("WETTKAMPFWOCHE — HERBST")) return "p5";
   return "p0";
 }
 
@@ -1461,7 +1460,7 @@ function renderTrainingPlanFull(plan, activities, todayStr, adjustments) {
     weekLabels[weekLabels.length - 1];
   const currentPhase = getPhaseKey(weekMap[currentWeek]?.[0]?.block);
 
-  const phaseOrder = ["p0", "p1", "p2", "p3", "p4"].filter((p) => weekLabels.some((w) => getPhaseKey(weekMap[w][0].block) === p));
+  const phaseOrder = ["p0", "p1", "p2", "p3", "p4", "p5"].filter((p) => weekLabels.some((w) => getPhaseKey(weekMap[w][0].block) === p));
 
   const tabsHtml = phaseOrder
     .map((p) => `<button class="tab-btn${p === currentPhase ? " active" : ""}" onclick="switchPhaseTab(this,'${p}')">${PHASE_TITLES[p]}</button>`)
@@ -1567,8 +1566,6 @@ async function main() {
   app.innerHTML =
     renderPageHeader(plan, dates, Object.keys(activities).length) +
     `<div class="wrap">` +
-    renderPaceGapGauge(activities, plan, todayStr) +
-    renderCalibrationCheckpoints(plan, todayStr) +
     renderCoachTip(coachTip) +
     renderWeekStats(weeklyStats, currentWeekLabel) +
     renderInsights(insights) +
@@ -1586,7 +1583,7 @@ async function main() {
 
 function renderFooter() {
   return `<footer style="margin-top:32px;font-size:0.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:20px">
-    Basierend auf CPET-Befund vom 10.08.2026 (Longevity Center Nürnberg) · VO₂max 87,1 ml/kg/min · VT2/RCP 16,0 km/h · A-Ziel 2:32–2:34 setzt eine Schwellenverschiebung über den Block voraus — Kopenhagen dient als Realitäts-Check.
+    Physiologische Referenzwerte basierend auf CPET-Befund vom 10.08.2026 (Longevity Center Nürnberg) · VO₂max 87,1 ml/kg/min · VT2/RCP 16,0 km/h · 2027 kein festes Zeitziel — Fokus auf Wiedereinstieg und kontrolliertes Durchlaufen beider Halbmarathons.
   </footer>`;
 }
 
